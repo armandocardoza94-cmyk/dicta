@@ -541,7 +541,8 @@ app.post("/api/auth/request", limit("mail", 5, 10, 3600e3), requireHuman, wrap(a
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Escribe un correo válido." });
   if (b.accept !== true || b.adult !== true) return res.status(400).json({ error: "Para crear tu cuenta confirma que tienes 18 años o más y acepta el aviso de privacidad y los términos." });
   // Un enlace por correo cada minuto (evita usar la plataforma para llenar buzones ajenos).
-  if (!(await accounts.once("mail:" + email, 60e3))) return res.json({ ok: true });
+  if (!(await accounts.once("mail:" + email, 60e3))) { console.log("correo de acceso: omitido (ya se pidió hace menos de 1 min)"); return res.json({ ok: true }); }
+  console.log("correo de acceso: enviando…");
   const raw = await accounts.createLoginToken(email);
   const lang = b.lang === "en" ? "en" : "es";
   const link = `${baseUrl(req)}/auth/verify?t=${raw}`;
