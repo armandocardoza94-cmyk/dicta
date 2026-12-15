@@ -404,3 +404,8 @@ mark.pend{background:rgba(255,184,107,.18);color:#ffcf9a;border-radius:6px;paddi
 @media (max-width:520px){.util{justify-content:flex-start;margin-bottom:16px}}
 /* Manifiesto destacado en las pestañas */
 nav.tabs a.tab-key:not(.on){color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,61,90,.6)}
+/* Estado en vivo y contadores: pequeño, en la barra de arriba */
+.util .status{padding:0;margin-right:auto;font-size:10px;gap:5px;flex-wrap:nowrap;white-space:nowrap}
+.util .status::before{width:5px;height:5px}
+.util .status .live{margin-left:8px}
+@media (max-width:520px){.util .status{flex-basis:100%;margin-bottom:2px}.util .status .live{margin-left:auto}}
