@@ -29,6 +29,15 @@
 <noscript><p style="padding:16px;color:#fff;background:#3a0d16">Contradicta necesita JavaScript activado para funcionar.</p></noscript>
 <header class="mast">
   <div class="wrap">
+    <div class="util">
+        <div class="region" id="region" title="Se usa para comparar la opinión en México y en el extranjero">
+          <span>Participo desde</span>
+          <button data-g="mx">México</button>
+          <button data-g="ext">El extranjero</button>
+        </div>
+        <label class="lang-pick"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Idioma" translate="no"></select></label>
+        <div class="acct" id="acct"></div>
+    </div>
     <div class="mast-top">
       <div class="brand">
         <span class="eyebrow"><span class="dot"></span>Encuestas en vivo</span>
@@ -39,19 +48,12 @@
     </div>
     <div class="topbar" style="margin-top:30px">
       <nav class="tabs" id="tabs" style="margin-top:0">
+        <a href="#manifiesto" data-r="manifiesto" class="tab-key">Manifiesto</a>
         <a href="#encuestas" data-r="encuestas">Encuestas</a>
         <a href="#pulso" data-r="pulso">Pulso</a>
         <a href="#debates" data-r="debates">Debates</a>
         <a href="#crear" data-r="crear">Crear</a>
-        <a href="#manifiesto" data-r="manifiesto">Manifiesto</a>
       </nav>
-      <div class="region" id="region" title="Se usa para comparar la opinión en México y en el extranjero">
-        <span>Participo desde</span>
-        <button data-g="mx">México</button>
-        <button data-g="ext">El extranjero</button>
-      </div>
-      <label class="lang-pick"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Idioma" translate="no"></select></label>
-      <div class="acct" id="acct"></div>
     </div>
   </div>
 </header>
