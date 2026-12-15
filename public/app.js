@@ -1254,7 +1254,6 @@ async function renderModeration(){
 function renderAbout(){
   S.builtFor="manifiesto";
   $("#view").innerHTML = `
-    <p class="manifesto">Toda sociedad es una <em>contradicción</em> en movimiento. Contradicta la hace <em>visible</em>.</p>
     <div class="cols">
       <div><h3>Praxis</h3><p>La opinión no es un dato inerte: se forma al confrontarse. Aquí cada pregunta es una tesis puesta a prueba por quienes participan.</p></div>
       <div><h3>Polos</h3><p>Las encuestas de espectro sitúan la opinión entre dos fuerzas opuestas —Estado y mercado, orden y libertad— en lugar de reducirla a sí o no.</p></div>
