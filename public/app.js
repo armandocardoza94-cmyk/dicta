@@ -403,6 +403,9 @@ function renderList(){
   if (f.sort==="tensas") polls.sort((a,b)=>(tensionOf(b)??-1)-(tensionOf(a)??-1));
   if (f.sort==="tendencia") polls.sort((a,b)=>b.agg.last24-a.agg.last24 || b.agg.n-a.agg.n);
   if (f.sort==="debatidas") polls.sort((a,b)=>((b.commentsCount||0)+(b.argsCount||0))-((a.commentsCount||0)+(a.argsCount||0)));
+  // Sin búsqueda, solo una encuesta por categoría (la primera según el orden elegido). Buscando, se ven todas.
+  const total=polls.length;
+  if (!f.q.trim()){ const seen=new Set(); polls = polls.filter(p=>{ if (seen.has(p.category)) return false; seen.add(p.category); return true; }); }
 
   const cards = polls.map(p=>{ const t=p.agg, tn=tensionOf(p); const fresh = Date.now()-(p.createdAt||0) < 864e5;
     return `
@@ -427,25 +430,13 @@ function renderList(){
       </select>
     </div>
     <div class="chips">${["Todas",...CATS].map(c=>`<button class="chip${f.cat===c?" on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-    <div class="sugg">
-      <div class="sugg-h"><span>Preguntas frecuentes · ${esc(f.cat==="Todas"?"todas las categorías":f.cat)}</span><small>Toca una para votarla o crearla</small></div>
-      <div class="sugg-list">${sugFor(f.cat).map((x,i)=>{ const ex=[...S.polls.values()].find(p=>p.title.trim().toLowerCase()===x[0].toLowerCase());
-        return `<button class="sugg-item" data-s="${i}"><span class="sugg-t">${esc(TYPES[x[1]].name)}</span><span translate="no">${esc(tc(x[0]))}</span><span class="sugg-go">${ex?"Votar →":"Crear +"}</span></button>`; }).join("")}</div>
-    </div>
     ${!S.loaded ? `<div class="empty">${S.failed?"No se pudo conectar. Reintentando…":"Cargando encuestas…"}</div>`
-      : cards ? `<div class="grid">${cards}</div>`
+      : cards ? `<div class="grid">${cards}</div>${total>polls.length?`<p class="note" style="margin-top:12px">Se muestra una encuesta por categoría. Usa el buscador para ver las ${fmt(total)}.</p>`:""}`
       : `<div class="empty">${S.polls.size?"Ninguna encuesta coincide con el filtro.":"Aún no hay encuestas."}<br><br><a class="btn" href="#crear">Crear la primera</a></div>`}
   `;
   S.builtFor="encuestas";
   const qi=$("#q");
   qi.addEventListener("input", e=>{ S.filter.q=e.target.value; renderList(); });
-  v.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click", ()=>{
-    const x=sugFor(S.filter.cat)[Number(b.dataset.s)];
-    const ex=[...S.polls.values()].find(p=>p.title.trim().toLowerCase()===x[0].toLowerCase());
-    if (ex){ location.hash="p-"+ex.id; return; }
-    S.prefill={title:x[0], type:x[1], extra:x[2], category:x[3]};
-    location.hash="crear";
-  }));
   if (searchHadFocus){ qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
   $("#sort").addEventListener("change", e=>{ S.filter.sort=e.target.value; renderList(); });
   v.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click", ()=>{ S.filter.cat=b.dataset.cat; renderList(); }));
