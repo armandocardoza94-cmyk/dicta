@@ -82,7 +82,8 @@ const SUGGEST = {
     ["¿Qué tan útiles te parecen las encuestas de opinión?","likert"]
   ]
 };
-const sugFor = cat => cat==="Todas" ? CATS.flatMap(c=>(SUGGEST[c]||[]).slice(0,1).map(x=>[...x,c])) : (SUGGEST[cat]||[]).map(x=>[...x,cat]);
+/* Solo una pregunta sugerida por categoría (la primera de cada lista). */
+const sugFor = cat => cat==="Todas" ? CATS.flatMap(c=>(SUGGEST[c]||[]).slice(0,1).map(x=>[...x,c])) : (SUGGEST[cat]||[]).slice(0,1).map(x=>[...x,cat]);
 
 /* ---------- Estado ---------- */
 const store = (k, v) => { try { if (v===undefined) return localStorage.getItem(k); if (v===null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(_) { return null; } };
@@ -416,7 +417,7 @@ function renderList(){
     <h2 class="sec">Encuestas abiertas al debate</h2>
     <div class="toolbar">
       <input id="q" list="qsug" autocomplete="off" placeholder="Buscar una pregunta… (p. ej. ${esc(tc((sugFor(f.cat)[0]||[""])[0]))})" value="${esc(f.q)}" aria-label="Buscar">
-      <datalist id="qsug">${sugFor(f.cat).concat(f.cat==="Todas"?CATS.flatMap(c=>(SUGGEST[c]||[]).slice(1)):[]).map(x=>`<option value="${esc(tc(x[0]))}">`).join("")}</datalist>
+      <datalist id="qsug">${sugFor(f.cat).map(x=>`<option value="${esc(tc(x[0]))}">`).join("")}</datalist>
       <select id="sort" aria-label="Ordenar">
         <option value="recientes"${f.sort==="recientes"?" selected":""}>Más recientes</option>
         <option value="tendencia"${f.sort==="tendencia"?" selected":""}>En tendencia (24 h)</option>
