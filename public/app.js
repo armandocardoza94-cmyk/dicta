@@ -329,6 +329,7 @@ function render(force){
   if (r==="debates") return renderDebates();
   if (r==="admin"){ if (force || S.builtFor!=="admin") renderAdminLogin(); return; }
   if (r==="moderar") return renderModeration();
+  if (r==="panel") return renderPanel();
   if (r==="privacidad"||r==="terminos"||r==="metodologia"){ if (force || S.builtFor!==r) renderLegal(r); return; }
   if (["entrar","entrar-vencido","bienvenida","cuenta","alertas"].includes(r)){ if (force || S.builtFor!==r) renderAccount(r); return; }
   if (r.startsWith("p-")) return renderDetail(r.slice(2), force);
@@ -895,6 +896,47 @@ function renderAdmin(p){
   });
 }
 
+/* ---------- Panel del creador (solo administración) ---------- */
+function renderPanel(){
+  S.builtFor="panel";
+  const v=$("#view");
+  if (!S.meta.admin){ v.innerHTML = `<h2 class="sec">Panel del creador</h2><div class="empty">Entra con tu contraseña de administración para ver el panel.<br><br><a class="btn" href="#admin">Entrar</a></div>`; return; }
+  if (!S.loaded){ v.innerHTML = `<h2 class="sec">Panel del creador</h2><div class="empty">Cargando…</div>`; return; }
+  const sort = S.panelSort || "votadas";
+  const polls=[...S.polls.values()];
+  const sum=(f)=>polls.reduce((a,p)=>a+(f(p)||0),0);
+  const tot={n:sum(p=>p.agg.n), hoy:sum(p=>p.agg.last24), mx:sum(p=>p.agg.regionN&&p.agg.regionN.mx), ext:sum(p=>p.agg.regionN&&p.agg.regionN.ext), args:sum(p=>p.argsCount), msgs:sum(p=>p.commentsCount)};
+  if (sort==="votadas") polls.sort((a,b)=>b.agg.n-a.agg.n);
+  if (sort==="hoy") polls.sort((a,b)=>b.agg.last24-a.agg.last24 || b.agg.n-a.agg.n);
+  if (sort==="recientes") polls.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if (sort==="tensas") polls.sort((a,b)=>(tensionOf(b)??-1)-(tensionOf(a)??-1));
+  const result = p => { const t=p.agg; if (!t.n) return "Sin votos todavía";
+    if (t.masked) return "Resultados ocultos por veda electoral";
+    if (p.type==="single"||p.type==="multiple"){ let i=0; t.counts.forEach((c,k)=>{ if (c>t.counts[i]) i=k; }); return `Va ganando: ${L(p).options[i]??""} (${Math.round(t.counts[i]/t.n*100)} %)`; }
+    return t.mean===null ? "" : `Promedio: ${stanceLabel(p, Math.round(t.mean))}`; };
+  const tile=(n,l)=>`<div class="pn-tile"><b>${fmt(n)}</b><span>${l}</span></div>`;
+  const rows=polls.map(p=>{ const t=p.agg, tn=tensionOf(p), rn=t.regionN||{mx:0,ext:0};
+    const est = p.hidden?'<span class="tag red">Oculta</span>':p.closed?'<span class="tag red">Cerrada</span>':'<span class="tag">Abierta</span>';
+    return `<div class="pn-row">
+      <div class="meta">${est}<span>${esc(p.category)}</span><span>${esc(TYPES[p.type]?.name||"")}</span></div>
+      <a class="pn-title" href="#p-${esc(p.id)}" translate="no">${esc(L(p).title)}</a>
+      <div class="pn-res">${esc(result(p))}</div>
+      <div class="pn-stats"><span><b>${fmt(t.n)}</b> votos${t.last24?` · <span class="hot">+${fmt(t.last24)} hoy</span>`:""}</span><span>México ${fmt(rn.mx)} · Extranjero ${fmt(rn.ext)}</span><span>Tensión ${tn===null?"—":Math.round(tn*100)}</span><span>${fmt(p.argsCount||0)} arg. · ${fmt(p.commentsCount||0)} msj.</span></div>
+      <div class="pn-links"><a href="#p-${esc(p.id)}">Ver detalle</a><a href="/api/polls/${esc(p.id)}/export.csv" download>CSV</a></div>
+    </div>`; }).join("");
+  v.innerHTML = `<h2 class="sec">Panel del creador</h2>
+    <p class="note">Todas las encuestas, incluidas las ocultas y cerradas. Se actualiza en vivo.</p>
+    <div class="pn-tiles">${tile(polls.length,"encuestas")}${tile(tot.n,"votos")}${tile(tot.hoy,"votos hoy")}${tile(tot.mx,"desde México")}${tile(tot.ext,"desde el extranjero")}${tile(tot.args+tot.msgs,"argumentos y mensajes")}</div>
+    <div class="toolbar"><select id="pnsort" aria-label="Ordenar">
+      <option value="votadas"${sort==="votadas"?" selected":""}>Más votadas</option>
+      <option value="hoy"${sort==="hoy"?" selected":""}>Más votos hoy</option>
+      <option value="recientes"${sort==="recientes"?" selected":""}>Más recientes</option>
+      <option value="tensas"${sort==="tensas"?" selected":""}>Más tensas</option></select>
+      <a class="btn ghost" href="#moderar">Moderación</a></div>
+    <div class="pn-list">${rows||'<div class="empty">Aún no hay encuestas.</div>'}</div>`;
+  $("#pnsort").addEventListener("change", e=>{ S.panelSort=e.target.value; renderPanel(); });
+}
+
 /* ---------- Crear ---------- */
 function renderCreate(){
   S.builtFor="crear";
@@ -1189,7 +1231,7 @@ function renderAdminLogin(){
   if (S.meta.admin){
     v.innerHTML = `<h2 class="sec">Administración</h2>
       <div class="form"><p>Tienes una sesión de administración activa en este navegador (dura 12 horas).</p>
-      <div class="row"><a class="btn" href="#moderar">Ir a moderación</a><button class="btn ghost" id="logout">Cerrar sesión</button></div></div>`;
+      <div class="row"><a class="btn" href="#panel">Panel del creador</a><a class="btn ghost" href="#moderar">Ir a moderación</a><button class="btn ghost" id="logout">Cerrar sesión</button></div></div>`;
     $("#logout").addEventListener("click", async ()=>{ await api("POST","/api/admin/logout"); await loadMeta(); toast("Sesión cerrada"); location.hash="encuestas"; });
     return;
   }
@@ -1268,6 +1310,7 @@ function onData(){
   paintStatus();
   const r = route();
   if (["crear","manifiesto","admin","moderar","privacidad","terminos","metodologia","entrar","entrar-vencido","bienvenida","cuenta","alertas"].includes(r)) return;
+  if (r==="panel") return renderPanel();
   if (r==="pulso") return renderPulse();
   if (r==="debates") return renderDebates();
   if (r.startsWith("p-")){
@@ -1371,7 +1414,7 @@ store("adminToken", null);   // limpia la contraseña guardada por versiones ant
 // Al cambiar de idioma, redibujar para que fechas y textos calculados usen el idioma nuevo.
 window.addEventListener("langchange", ()=>{ if (route()!=="crear") { S.builtFor=null; render(true); } paintStatus(); });
 paintRegion();
-loadMeta().then(()=>{ if (["admin","moderar","privacidad","terminos","metodologia"].includes(route())) render(true); });
+loadMeta().then(()=>{ if (["admin","moderar","panel","privacidad","terminos","metodologia"].includes(route())) render(true); });
 loadAccount().then(()=>{ if (["entrar","entrar-vencido","bienvenida","cuenta","alertas"].includes(route()) || route().startsWith("p-")) { S.builtFor=null; render(true); } });
 render(true);
 loadAll();

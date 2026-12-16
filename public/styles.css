@@ -411,3 +411,14 @@ nav.tabs a.tab-key:not(.on){color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255
 .util .status::before{width:5px;height:5px}
 .util .status .live{margin-left:8px}
 @media (max-width:520px){.util .status{flex-basis:100%;margin-bottom:2px}.util .status .live{margin-left:auto}}
+/* Panel del creador */
+.pn-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 18px}
+.pn-tile{background:var(--card);border:1px solid var(--line,#2a2a36);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.pn-tile b{font-size:26px;line-height:1.1}
+.pn-tile span{font-size:12.5px;opacity:.75}
+.pn-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pn-row{background:var(--card);border:1px solid var(--line,#2a2a36);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.pn-title{font-weight:700;font-size:17px;color:inherit;text-decoration:none}
+.pn-res{font-size:14px}
+.pn-stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;opacity:.85}
+.pn-links{display:flex;gap:16px;font-size:13.5px}
